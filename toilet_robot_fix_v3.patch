@@ -1,0 +1,622 @@
+diff --git a/README.md b/README.md
+index b965bfe..695e96f 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,8 @@ Jetsonでマッピング用パッケージをビルドしたあと、このリ
+ bash ros2/start_mapping.sh
+ ```
+ 
+-この機体のLiDARの取り付け位置・ロール・ピッチは0に固定し、ROS 2ドライバーの角度を車体座標に合わせるためヨーを180°（π rad）補正しています。RViz2の固定フレームを `base_link` にすると、正面の測距点は `/scan` に残り、後方150°は除外されます。LiDARのポートを変更するときは、起動コマンドの末尾にデバイスパスを指定できます。
++<!-- この機体のLiDARの取り付け位置・ロール・ピッチは0に固定し、ROS 2ドライバーの角度を車体座標に合わせるためヨーを180°（π rad）補正しています。RViz2の固定フレームを `base_link` にすると、正面の測距点は `/scan` に残り、後方150°は除外されます。LiDARのポートを変更するときは、起動コマンドの末尾にデバイスパスを指定できます。 -->
++この機体のLiDARの取り付け位置・ロール・ピッチは0に固定し、ROS 2ドライバーの角度を車体座標に合わせるためヨーを180°（π rad）補正しています。RViz2の固定フレームを `base_link` にすると、正面の測距点は `/scan` に残り、車体の内側に入る点だけが除外されます。LiDARのポートを変更するときは、起動コマンドの末尾にデバイスパスを指定できます。
+ 
+ JetsonのROS 2 JazzyでLiDARのスキャンから地図を作ります。地図作成中の機体は手押しまたはラジコンで動かします。[起動と地図保存の手順](https://github.com/emperorMiffy/toilet_robot_ros2/blob/345bdae56e2be6a080c18330eead0408ee4d2e50/README.md)
+ 
+diff --git a/ros2/navigation/README.md b/ros2/navigation/README.md
+index e8071a8..e4b143e 100644
+--- a/ros2/navigation/README.md
++++ b/ros2/navigation/README.md
+@@ -34,7 +34,8 @@ Ubuntuのアプリ一覧に「地図編集」と「地点指定走行」が追
+ 
+ 元の地図は保存したまま、編集済みの `map.yaml`・PGMと `stations.json` を既定で `~/.toilet-robot-navigation/地図ごとのID/` に保存します。編集済み地図のパスは編集画面の上部と端末に表示されます。別のPCで走行用を起動するときは、編集済み地図のフォルダごとJetsonにコピーしてください。縮尺と座標原点は元の地図を使います。
+ 
+-Jetsonで新しく地図を作るときは、リポジトリのルートで `bash ros2/start_mapping.sh` を実行します。地図作成と地点指定走行は同じフィルターを使い、機体の後方150°を除外します。マッピングを起動した端末で Enter を押すと地図を保存し、`q` と Enter で終了します。
++<!-- Jetsonで新しく地図を作るときは、リポジトリのルートで `bash ros2/start_mapping.sh` を実行します。地図作成と地点指定走行は同じフィルターを使い、機体の後方150°を除外します。マッピングを起動した端末で Enter を押すと地図を保存し、`q` と Enter で終了します。 -->
++Jetsonで新しく地図を作るときは、リポジトリのルートで `bash ros2/start_mapping.sh` を実行します。地図作成と地点指定走行は同じフィルターを使い、車体の内側に入る点だけを除外します。マッピングを起動した端末で Enter を押すと地図を保存し、`q` と Enter で終了します。
+ 
+ ### 保存済みの地図を再編集する
+ 
+@@ -55,7 +56,8 @@ ROS 2 Jazzyの環境と、ビルド済みの `toilet_robot_mapping`、`sllidar_r
+ 
+ 計測プログラムはLiDARのオドメトリを読み取ります。各案内で Enter を押し、手動で前進・横移動・旋回を順に行います。結果は `~/.toilet-robot-navigation/speeds.json` に保存されます。以降は保存された速度が自動で読み込まれます。走行条件が変わったときは計測をやり直してください。
+ 
+-編集用が保存した `map.yaml` を指定します。車体は前後48 cm、左右44 cmです。車体外周の各辺に5 cmを加えた、前後58 cm・左右54 cmの長方形を経路計算と停止判定に使います。地図作成と走行で、機体中心から前18.5 cm・左19 cmにあるLiDARの取付位置を使います。寸法と取付位置の設定は `nav_config.py` にあります。
++<!-- 編集用が保存した `map.yaml` を指定します。車体は前後48 cm、左右44 cmです。車体外周の各辺に5 cmを加えた、前後58 cm・左右54 cmの長方形を経路計算と停止判定に使います。地図作成と走行で、機体中心から前18.5 cm・左19 cmにあるLiDARの取付位置を使います。寸法と取付位置の設定は `nav_config.py` にあります。 -->
++編集用が保存した `map.yaml` を指定します。車体は前後48 cm、左右44 cmです。車体外周の各辺に5 cmを加えた、前後58 cm・左右54 cmの長方形を経路計算と停止判定に使います。地図作成と走行で、機体中心から後ろ21 cm・左19 cmにあるLiDARの取付位置を使います。寸法と取付位置の設定は `nav_config.py` にあります。
+ 
+     read -r -p '保存済み地図のパス: ' saved_map
+     python3 ros2/navigation/drive.py --map "$saved_map"
+@@ -64,7 +66,8 @@ ROS 2 Jazzyの環境と、ビルド済みの `toilet_robot_mapping`、`sllidar_r
+ 
+ 地図の機体マーカーと登録地点の基準は機体中心です。既存のステーションをLiDARの位置に合わせて登録していた場合は、地図編集で機体中心の位置に合わせます。
+ 
+-「LiDAR ライブ」には、LiDARを中心に半径4 m以内の測距点が表示されます。上が機体の前です。青は走行に使う測距点、紫は走行判定から除外した測距点です。薄紫の扇形は後方150°を示します。地図上の自己位置が得られると、地図上にも測距点と扇形を重ねます。測距データが途切れると直前の点は消えます。
++<!-- 「LiDAR ライブ」には、LiDARを中心に半径4 m以内の測距点が表示されます。上が機体の前です。青は走行に使う測距点、紫は走行判定から除外した測距点です。薄紫の扇形は後方150°を示します。地図上の自己位置が得られると、地図上にも測距点と扇形を重ねます。測距データが途切れると直前の点は消えます。 -->
++「LiDAR ライブ」には、LiDARを中心に半径4 m以内の測距点が表示されます。上が機体の前です。青は走行に使う測距点、紫は走行判定から除外した測距点です。地図上の自己位置が得られると、地図上にも測距点を重ねます。測距データが途切れると直前の点は消えます。
+ 
+ 「行き先」の欄には、ESP32に送った自動走行の指令値、ESP32が報告した4輪のPWM、LiDARオドメトリによる推定前進速度が表示されます。前進と旋回や横移動が混ざると、最も大きい車輪のPWMが100%でも、前進方向の成分は下がります。
+ 
+@@ -82,14 +85,17 @@ ROS 2 Jazzyの環境と、ビルド済みの `toilet_robot_mapping`、`sllidar_r
+ 
+ ### 試作の速度と停止
+ 
+-- 地点指定走行では、動作指令を出している間、最も強く駆動する車輪が100% PWMになるように車輪間の出力比を保って駆動します。停止指令では全輪を0%にします。最高出力と最小出力を一致させた状態では、停止距離と到着精度を実機で確認してください。最小出力を調整する場合は `--min-pwm` で0〜1を指定できます。
+-- 後方150°を除外しているため、ナビゲーションとESP32の両方で自動後退を制限しています。
++<!-- - 地点指定走行では、動作指令を出している間、最も強く駆動する車輪が100% PWMになるように車輪間の出力比を保って駆動します。停止指令では全輪を0%にします。最高出力と最小出力を一致させた状態では、停止距離と到着精度を実機で確認してください。最小出力を調整する場合は `--min-pwm` で0〜1を指定できます。 -->
++- 地点指定走行では、動作指令を出している間、速度指令を計測速度に合わせたPWMへ換算し、各方向の出力の合計が30%より小さいときは30%まで引き上げます。停止指令では全輪を0%にします。停止距離と到着精度を実機で確認してください。最小出力を調整する場合は `--min-pwm` で0〜1を指定できます。
++<!-- - 後方150°を除外しているため、ナビゲーションとESP32の両方で自動後退を制限しています。 -->
++- ナビゲーションとESP32の両方で自動後退を制限しています。
+ - 自己位置・スキャン・速度指令の途絶やブラウザとの通信断では停止します。スティック操作でESP32が自動走行を解除した場合は、停止ボタンを押したときと同じように目標を取り消します。スティックを中立に戻して行き先を選び直してください。ブラウザの画面は走行中も開いたままにします。
+ - 衝突監視では、取得済みのオドメトリで測距点を機体座標へ変換し、測距の取得時刻を保ったまま Nav2 に渡します。取得時刻からの上限は0.70秒です。有効なスキャンが0.45秒届かない場合も停止します。
+ - 段差などで進行できないとNav2が判断した場合は、一度停止して行き先への経路計算をやり直します。同じ場所での再試行は最大3回です。それでも進めないときは行き先を保持して停止し、「同じ行き先へ再試行」を表示します。
+ - 保護範囲内に障害物が入ったときと、進行方向に保護範囲を4 cm・8 cm進めた位置で障害物を検出したときは、行き先を保持して停止します。保存済み地図と最新の測距点で確認できる方向へ、短く前進または横移動して障害物から離れます。退避は最大3回、PWMの目標は80%です。1回につき移動量8 cmまたは0.45秒の到達を停止条件に使います。退避先を確認できないときは「退避待ち」と表示します。障害物を避けられたら同じ行き先への経路を計算し直します。
+ - 旋回する指令では、送信予定のPWMと計測速度から0.45秒先まで機体が通る範囲を推定します。最新の測距点や地図の壁・未確認領域に保護範囲が重なる場合は、行き先を保持して停止し、確認できた方向へ退避します。実際の停止までの時間は実機で確認してください。
+-- 到着点が近くて機体のほぼ真横にあり、地図と最新のLiDARで通れることを確認した場合は、100% PWMの横移動で位置を合わせます。到着許容値は位置0.10 m、向き0.20 radです。実際の到着精度と停止距離は実機で確認します。
++<!-- - 到着点が近くて機体のほぼ真横にあり、地図と最新のLiDARで通れることを確認した場合は、100% PWMの横移動で位置を合わせます。到着許容値は位置0.10 m、向き0.20 radです。実際の到着精度と停止距離は実機で確認します。 -->
++- 到着点が近くて機体のほぼ真横にあり、地図と最新のLiDARで通れることを確認した場合は、80% PWMの横移動で位置を合わせます。到着許容値は位置0.10 m、向き0.20 radです。実際の到着精度と停止距離は実機で確認します。
+ 
+ ## ソフトウェアのテスト
+ 
+diff --git a/ros2/navigation/drive.py b/ros2/navigation/drive.py
+index 46b8746..4eea5a5 100644
+--- a/ros2/navigation/drive.py
++++ b/ros2/navigation/drive.py
+@@ -12,9 +12,9 @@ import yaml
+ from calibrate import CALIBRATION_PATH, LIDAR, SPEED_KEYS, parse_speeds, read_speeds
+ from map_store import STATIONS, MapStore, lock_map
+ from nav_config import VEHICLE_LENGTH, VEHICLE_WIDTH
+-from protocol import ESP32, NAV_MAX_PWM
++# from protocol import ESP32, NAV_MAX_PWM
++from protocol import DEFAULT_MIN_PWM, ESP32, NAV_MAX_PWM
+ from runtime import install_shutdown_signals, lock_robot
+-from scan_filter import REAR_HALF_ANGLE
+ from server import make_server
+ 
+ 
+@@ -38,7 +38,6 @@ class DriveControls:
+ 
+     def scan(self):
+         state = self.live.scan_snapshot()
+-        state["rear_half_angle"] = REAR_HALF_ANGLE
+         if state["pose"] is not None:
+             state["pose"] = self.store.cell_pose(*state["pose"])
+         return state
+@@ -73,8 +72,10 @@ def main():
+     parser.add_argument("--max-turn", type=float, help="override measured speeds together (rad/s)")
+     # Keep accepting legacy commands. The protective margin comes from nav_config.
+     parser.add_argument("--stop-margin", type=float, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+-    parser.add_argument("--min-pwm", type=float, default=NAV_MAX_PWM,
+-                        help="minimum peak wheel PWM for motion, 0 to 1 (default: 1)")
++    # parser.add_argument("--min-pwm", type=float, default=NAV_MAX_PWM,
++                        # help="minimum peak wheel PWM for motion, 0 to 1 (default: 1)")
++    parser.add_argument("--min-pwm", type=float, default=DEFAULT_MIN_PWM,
++                        help="minimum peak wheel PWM for motion, 0 to 1 (default: 0.3)")
+     args = parser.parse_args()
+     if not 1 <= args.port <= 65535:
+         parser.error("--port は1〜65535を指定してください")
+diff --git a/ros2/navigation/live.py b/ros2/navigation/live.py
+index 16b2bf7..6b9cbcb 100644
+--- a/ros2/navigation/live.py
++++ b/ros2/navigation/live.py
+@@ -32,7 +32,8 @@ from std_srvs.srv import Trigger
+ from tf2_ros import Buffer, TransformException, TransformListener
+ 
+ from nav_config import COLLISION_SCAN_MAX_AGE, COLLISION_SCAN_TOPIC, parameters
+-from protocol import command_axes, drive_command, estimated_motion
++# from protocol import command_axes, drive_command, estimated_motion
++from protocol import CALIBRATION_PWM, command_axes, drive_command, estimated_motion
+ from recovery import (ESCAPE_DISTANCE, ESCAPE_DURATION, ESCAPE_PWM, alignment_direction, approach_hits,
+                       escape_direction, protected_footprint)
+ from runtime import stop_ros_group
+@@ -56,7 +57,7 @@ def planar_pose(position, rotation):
+ 
+ 
+ def collision_cloud(scan, pose):
+-    data = b"".join(pack("<fff", x, y, 0.0) for x, y, _ in projected_beams(scan, pose))
++    data = b"".join(pack("<fff", x, y, 0.0) for x, y in projected_beams(scan, pose))
+     if not data:
+         return None
+     cloud = PointCloud2()
+@@ -121,7 +122,8 @@ class Board:
+         if b"AUTO ARMED" in replies:
+             self.stage = "ready"
+         if self.stage == "arming" and now - self.arm_time >= 0.22:
+-            raise OSError("ESP32の発進許可が返りませんでした。check_esp32.pyで応答を確認してください")
++            # raise OSError("ESP32の発進許可が返りませんでした。check_esp32.pyで応答を確認してください")
++            return "ESP32の発進許可が返りませんでした。check_esp32.pyで応答を確認してください"
+ 
+     def send(self, command, now):
+         if self.stage == "idle":
+@@ -615,8 +617,10 @@ class LiveNavigation:
+         if self.escape is None:
+             self.escape = Escape(direction, self.odom_pose, now + ESCAPE_DURATION)
+             self.escape_count += 1
+-        velocity = (direction[0] * self.limits[0] * ESCAPE_PWM,
+-                    direction[1] * self.limits[1] * ESCAPE_PWM, 0)
++        # velocity = (direction[0] * self.limits[0] * ESCAPE_PWM,
++                    # direction[1] * self.limits[1] * ESCAPE_PWM, 0)
++        velocity = (direction[0] * self.limits[0] * ESCAPE_PWM / CALIBRATION_PWM,
++                    direction[1] * self.limits[1] * ESCAPE_PWM / CALIBRATION_PWM, 0)
+         self.board.send(drive_command(velocity, self.limits), now)
+         self.state, self.detail = "退避中", "壁から離れてから、同じ行き先への経路を計算し直します"
+ 
+diff --git a/ros2/navigation/nav_config.py b/ros2/navigation/nav_config.py
+index 7bcfc3a..2b60b25 100644
+--- a/ros2/navigation/nav_config.py
++++ b/ros2/navigation/nav_config.py
+@@ -10,9 +10,12 @@ GOAL_XY_TOLERANCE = 0.10
+ VEHICLE_LENGTH = 0.48
+ VEHICLE_WIDTH = 0.44
+ STOP_MARGIN = 0.05
++# 保護範囲の外接円(半径約0.40 m)より少し大きくする。
++INFLATION_RADIUS = 0.45
+ 
+ # base_link is at the center of the wheel layout. +X is forward and +Y is left.
+-LIDAR_FORWARD = 0.185
++# LIDAR_FORWARD = 0.185
++LIDAR_FORWARD = -0.21
+ LIDAR_LEFT = 0.19
+ LIDAR_YAW = math.pi
+ 
+@@ -40,7 +43,8 @@ def parameters(args, map_path):
+                                "scan": {"topic": "/scan", "data_type": "LaserScan", "marking": True,
+                                         "clearing": True, "obstacle_max_range": 3.5, "raytrace_max_range": 4.0}},
+             "inflation_layer": {"plugin": "nav2_costmap_2d::InflationLayer",
+-                                "inflation_radius": min(half_x, half_y), "cost_scaling_factor": 3.0},
++                                # "inflation_radius": min(half_x, half_y), "cost_scaling_factor": 3.0},
++                                "inflation_radius": INFLATION_RADIUS, "cost_scaling_factor": 3.0},
+         }
+         if rolling:
+             edge = max(4, math.ceil(2 * (max(half_x, half_y) + 1)))
+diff --git a/ros2/navigation/protocol.py b/ros2/navigation/protocol.py
+index 4ccff97..c5252aa 100644
+--- a/ros2/navigation/protocol.py
++++ b/ros2/navigation/protocol.py
+@@ -5,6 +5,11 @@ import math
+ 
+ ESP32 = "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CF9123336-if00"
+ NAV_MAX_PWM = 1.0
++# calibrate.py の速度は、並進80%・旋回64%のPWMで測った値。
++CALIBRATION_PWM = 0.80
++CALIBRATION_TURN_PWM = 0.64
++# 動き出すための最低PWM(仮の値。実機で調整する)。
++DEFAULT_MIN_PWM = 0.30
+ 
+ 
+ def drive_command(velocity, limits, min_pwm=0.0):
+@@ -12,7 +17,9 @@ def drive_command(velocity, limits, min_pwm=0.0):
+     if not all(map(math.isfinite, velocity)) or forward < -0.001:
+         raise ValueError("後退または無効な速度指令を受信しました")
+ 
+-    axes = [max(0.0, forward) / limits[0], -left / limits[1], -ccw / limits[2]]
++    # axes = [max(0.0, forward) / limits[0], -left / limits[1], -ccw / limits[2]]
++    axes = [max(0.0, forward) * CALIBRATION_PWM / limits[0], -left * CALIBRATION_PWM / limits[1],
++            -ccw * CALIBRATION_TURN_PWM / limits[2]]
+     axes = [max(-1.0, min(1.0, axis)) for axis in axes]
+     total = sum(map(abs, axes))
+     if total < 0.01:
+@@ -38,4 +45,5 @@ def estimated_motion(command, limits):
+     x, right, clockwise = command_axes(command)
+     # The manual low mode used for calibration applies 80% to translation and
+     # 64% to a pure turn. Use the wire command after the minimum PWM boost.
+-    return (x * limits[0] / 800, -right * limits[1] / 800, -clockwise * limits[2] / 640)
++    return (x * limits[0] / (1000 * CALIBRATION_PWM), -right * limits[1] / (1000 * CALIBRATION_PWM),
++            -clockwise * limits[2] / (1000 * CALIBRATION_TURN_PWM))
+diff --git a/ros2/navigation/scan_filter.py b/ros2/navigation/scan_filter.py
+index 5fabef9..593c10f 100644
+--- a/ros2/navigation/scan_filter.py
++++ b/ros2/navigation/scan_filter.py
+@@ -1,21 +1,23 @@
+-"""Remove the 150-degree sector centered on the back of the vehicle."""
++"""Remove LiDAR points that fall on the vehicle itself."""
+ 
+ import math
+ 
++from nav_config import VEHICLE_LENGTH, VEHICLE_WIDTH
+ 
+-REAR_HALF_ANGLE = math.radians(75)
+ 
++def is_self_point(x, y):
++    """True if a base_link point is inside the vehicle body (frame, wires, etc.)."""
++    return abs(x) <= VEHICLE_LENGTH / 2 and abs(y) <= VEHICLE_WIDTH / 2
+ 
+-def is_rear_beam(angle_in_base):
+-    return abs(math.remainder(angle_in_base - math.pi, math.tau)) <= REAR_HALF_ANGLE + 1e-6
+ 
+-
+-def mask_rear_ranges(ranges, angle_min, angle_increment, laser_yaw):
++def mask_vehicle_body(ranges, angle_min, angle_increment, laser_yaw, laser_x, laser_y):
+     """Keep the LaserScan beam indices and mark excluded ranges invalid."""
+     filtered = list(ranges)
+-    for index in range(len(filtered)):
+-        beam = angle_min + index * angle_increment
+-        if is_rear_beam(beam + laser_yaw):
++    for index, distance in enumerate(filtered):
++        if not math.isfinite(distance):
++            continue
++        angle = angle_min + index * angle_increment + laser_yaw
++        if is_self_point(laser_x + distance * math.cos(angle), laser_y + distance * math.sin(angle)):
+             filtered[index] = math.nan
+     return filtered
+ 
+@@ -29,25 +31,27 @@ def main():
+     from tf2_ros import Buffer, TransformException, TransformListener
+ 
+     rclpy.init()
+-    node = rclpy.create_node("rear_scan_filter")
++    node = rclpy.create_node("body_scan_filter")
+     buffer = Buffer()
+     listener = TransformListener(buffer, node)
+     publisher = node.create_publisher(LaserScan, "/scan", 5)
+ 
+     def publish_filtered(scan):
+         try:
+-            rotation = buffer.lookup_transform("base_link", scan.header.frame_id, Time()).transform.rotation
++            transform = buffer.lookup_transform("base_link", scan.header.frame_id, Time()).transform
++            rotation, position = transform.rotation, transform.translation
+         except TransformException:
+             node.get_logger().warn("Waiting for the mounting transform before publishing /scan",
+                                    throttle_duration_sec=5.0)
+             return
+         yaw = math.atan2(2 * (rotation.w * rotation.z + rotation.x * rotation.y),
+                          1 - 2 * (rotation.y ** 2 + rotation.z ** 2))
+-        scan.ranges = mask_rear_ranges(scan.ranges, scan.angle_min, scan.angle_increment, yaw)
++        scan.ranges = mask_vehicle_body(scan.ranges, scan.angle_min, scan.angle_increment, yaw,
++                                        position.x, position.y)
+         publisher.publish(scan)
+ 
+     node.create_subscription(LaserScan, "/scan_raw", publish_filtered, qos_profile_sensor_data)
+-    node.get_logger().info("Masking 150 degrees centered on the vehicle's rear axis")
++    node.get_logger().info("Masking only the points on the vehicle body")
+     try:
+         rclpy.spin(node)
+     except (KeyboardInterrupt, ExternalShutdownException):
+diff --git a/ros2/navigation/scan_view.py b/ros2/navigation/scan_view.py
+index 670869e..ab2b239 100644
+--- a/ros2/navigation/scan_view.py
++++ b/ros2/navigation/scan_view.py
+@@ -2,7 +2,7 @@
+ 
+ import math
+ 
+-from scan_filter import is_rear_beam
++from scan_filter import is_self_point
+ 
+ 
+ def projected_beams(scan, mounting_pose):
+@@ -16,10 +16,10 @@ def projected_beams(scan, mounting_pose):
+         x = sensor_x + distance * math.cos(angle)
+         y = sensor_y + distance * math.sin(angle)
+         if math.isfinite(x) and math.isfinite(y):
+-            yield x, y, angle
++            yield x, y
+ 
+ 
+ def scan_points(scan, mounting_pose):
+-    points = [[round(x, 3), round(y, 3), is_rear_beam(angle)]
+-              for x, y, angle in projected_beams(scan, mounting_pose)]
++    points = [[round(x, 3), round(y, 3), is_self_point(x, y)]
++              for x, y in projected_beams(scan, mounting_pose)]
+     return [points[index * len(points) // 720] for index in range(720)] if len(points) > 720 else points
+diff --git a/ros2/navigation/stack.launch.py b/ros2/navigation/stack.launch.py
+index 3cd196e..cc18fef 100644
+--- a/ros2/navigation/stack.launch.py
++++ b/ros2/navigation/stack.launch.py
+@@ -42,7 +42,7 @@ def generate_launch_description():
+                           "serial_baudrate": 115200, "frame_id": "laser",
+                           "inverted": False, "angle_compensate": True}]),
+         ExecuteProcess(cmd=[sys.executable, "-u", str(scan_filter)],
+-                       name="rear_scan_filter", output="screen"),
++                       name="body_scan_filter", output="screen"),
+         Node(package="rf2o_laser_odometry", executable="rf2o_laser_odometry_node",
+              name="rf2o_laser_odometry_node", output="screen",
+              parameters=[{"laser_scan_topic": "/scan", "odom_topic": "/odom_rf2o", "publish_tf": True,
+diff --git a/ros2/navigation/tests/test_live.py b/ros2/navigation/tests/test_live.py
+index 9de7c70..9a67ddd 100644
+--- a/ros2/navigation/tests/test_live.py
++++ b/ros2/navigation/tests/test_live.py
+@@ -99,7 +99,8 @@ class LiveTest(unittest.TestCase):
+             self.nav.board.send.assert_not_called()
+             self.nav.velocity(corrected)
+             self.nav.step(10)
+-        self.nav.board.send.assert_called_once_with(b"NAV DRIVE 0 1000 0\n", 10)
++        # self.nav.board.send.assert_called_once_with(b"NAV DRIVE 0 1000 0\n", 10)
++        self.nav.board.send.assert_called_once_with(b"NAV DRIVE 0 800 0\n", 10)
+         self.assertEqual(self.nav.state, "横移動で位置合わせ中")
+ 
+     def test_alignment_requires_lateral_clearance_and_preserves_stop_and_final_yaw(self):
+@@ -219,7 +220,8 @@ class LiveTest(unittest.TestCase):
+ 
+     def test_obstacle_stops_motion_and_clearing_it_requires_a_new_goal(self):
+         self.nav.step(10)
+-        self.nav.board.send.assert_called_once_with(b"NAV DRIVE 500 0 0\n", 10)
++        # self.nav.board.send.assert_called_once_with(b"NAV DRIVE 500 0 0\n", 10)
++        self.nav.board.send.assert_called_once_with(b"NAV DRIVE 400 0 0\n", 10)
+         self.nav.collision_check_pub.publish.assert_not_called()
+         self.nav.board.send.reset_mock()
+ 
+@@ -454,7 +456,8 @@ class LiveTest(unittest.TestCase):
+                 self.nav.publish_collision_scan(10)
+                 self.assertAlmostEqual(self.nav.scan_deadline, 10.088)
+             self.nav.step(10.05)
+-            self.nav.board.send.assert_called_once_with(b"NAV DRIVE 500 0 0\n", 10.05)
++            # self.nav.board.send.assert_called_once_with(b"NAV DRIVE 500 0 0\n", 10.05)
++            self.nav.board.send.assert_called_once_with(b"NAV DRIVE 400 0 0\n", 10.05)
+             self.nav.board.send.reset_mock()
+             self.nav.step(10.1)
+         self.nav.board.stop.assert_called_once_with()
+@@ -513,7 +516,8 @@ class LiveTest(unittest.TestCase):
+                 patch.object(live.Time, "from_msg", return_value=stamp):
+             self.nav.raw_scan(reading)
+             self.assertEqual(self.nav.scan_snapshot(),
+-                             {"state": "live", "points": [[-1.815, .19, True]], "pose": None,
++                             # {"state": "live", "points": [[-1.815, .19, True]], "pose": None,
++                             {"state": "live", "points": [[-1.815, .19, False]], "pose": None,
+                               "sensor": (.185, .19)})
+         with patch.object(live.time, "monotonic", return_value=11):
+             self.assertEqual(self.nav.scan_snapshot(), {"state": "waiting", "points": [], "pose": None})
+diff --git a/ros2/navigation/tests/test_prototype.py b/ros2/navigation/tests/test_prototype.py
+index 09a1da1..864d45b 100644
+--- a/ros2/navigation/tests/test_prototype.py
++++ b/ros2/navigation/tests/test_prototype.py
+@@ -24,7 +24,7 @@ from map_store import FREE, WALL, UNKNOWN, MapStore, lock_map, read_pgm
+ from nav_config import parameters
+ from protocol import drive_command
+ from runtime import lock_robot
+-from scan_filter import REAR_HALF_ANGLE, mask_rear_ranges
++from scan_filter import mask_vehicle_body
+ from scan_view import scan_points
+ from server import make_server
+ 
+@@ -51,23 +51,22 @@ class PrototypeTest(unittest.TestCase):
+         self.assertEqual(read_pgm(b"P5\r\n2 1\r\n255\r\n\x0a\xff")[-1], bytes([10, 255]))
+         self.assertEqual(read_pgm(b"P2 # header\n2 1\n255\n0 128")[-1], bytes([0, 128]))
+ 
+-    def test_scan_masks_rear_150_degrees_with_the_installed_lidar_yaw(self):
+-        # Beam zero in the sensor frame faces the rear with the installed yaw.
+-        angles = (-76, -75, 0, 75, 76, 90, 180, 285, 284)
+-        filtered = [mask_rear_ranges([2.0], math.radians(angle), 0, math.pi)[0] for angle in angles]
+-        self.assertEqual([math.isnan(value) for value in filtered],
+-                         [False, True, True, True, False, False, False, True, False])
++    def test_scan_masks_only_points_on_the_vehicle_body(self):
+         scan = [2.0] * 1440
+-        filtered = mask_rear_ranges(scan, -math.pi, math.radians(.25), math.pi)
+-        self.assertEqual(len(filtered), len(scan))
+-        self.assertEqual(sum(map(math.isnan, filtered)), 601)
++        filtered = mask_vehicle_body(scan, -math.pi, math.radians(.25), math.pi, -.21, .19)
++        self.assertEqual(filtered, scan)
+         self.assertEqual(scan, [2.0] * 1440)
++        # LiDAR at (-0.21, 0.19): 0.10 m forward is still on the body, 1 m is not.
++        near, far = (mask_vehicle_body([distance], 0, 0, 0, -.21, .19)[0] for distance in (.10, 1.0))
++        self.assertTrue(math.isnan(near))
++        self.assertEqual(far, 1.0)
+ 
+     def test_lidar_view_projects_mounting_pose_and_marks_excluded_beams(self):
+         scan = SimpleNamespace(ranges=[1.0, 2.0, 3.0, 4.0, math.nan, math.inf, 0.0, 11.0],
+                                angle_min=0.0, angle_increment=math.pi / 2, range_min=.1, range_max=10.0)
+         self.assertEqual(scan_points(scan, (.1, -.2, math.pi)),
+-                         [[-.9, -.2, True], [.1, -2.2, False], [3.1, -.2, False], [.1, 3.8, False]])
++                         # [[-.9, -.2, True], [.1, -2.2, False], [3.1, -.2, False], [.1, 3.8, False]])
++                         [[-.9, -.2, False], [.1, -2.2, False], [3.1, -.2, False], [.1, 3.8, False]])
+ 
+     def test_edited_map_is_used_and_original_is_unchanged(self):
+         initial_yaml, initial_image = self.source.read_bytes(), self.image.read_bytes()
+@@ -223,7 +222,8 @@ class PrototypeTest(unittest.TestCase):
+             self.assertEqual(drive_main(), 0)
+         self.assertEqual(live.LiveNavigation.call_args.args[1], self.store.map_path)
+         self.assertEqual(live.LiveNavigation.call_args.args[0].max_sideways, .3)
+-        self.assertEqual(live.LiveNavigation.call_args.args[0].min_pwm, 1.0)
++        # self.assertEqual(live.LiveNavigation.call_args.args[0].min_pwm, 1.0)
++        self.assertEqual(live.LiveNavigation.call_args.args[0].min_pwm, .3)
+         self.assertEqual(live.LiveNavigation.call_args.args[0].length, .48)
+         self.assertEqual(live.LiveNavigation.call_args.args[0].width, .44)
+         bridge.__enter__.assert_called_once()
+@@ -311,7 +311,6 @@ class PrototypeTest(unittest.TestCase):
+                     self.assertEqual(response.status, 200 if page == "drive" else 404)
+                     if page == "drive":
+                         self.assertEqual(live_scan["points"], [[1, 0, False]])
+-                        self.assertAlmostEqual(live_scan["rear_half_angle"], REAR_HALF_ANGLE)
+                         self.assertAlmostEqual(live_scan["pose"]["column"], 7.5)
+                         self.assertAlmostEqual(live_scan["pose"]["row"], 4.5)
+                         self.assertAlmostEqual(live_scan["pose"]["heading"], .2)
+@@ -344,7 +343,8 @@ class PrototypeTest(unittest.TestCase):
+             costmap = config[name][name]["ros__parameters"]
+             self.assertEqual(costmap["footprint"], region)
+             self.assertEqual(costmap["footprint_padding"], 0)
+-            self.assertEqual(costmap["inflation_layer"]["inflation_radius"], .27)
++            # self.assertEqual(costmap["inflation_layer"]["inflation_radius"], .27)
++            self.assertEqual(costmap["inflation_layer"]["inflation_radius"], .45)
+         tree = Path(config["bt_navigator"]["ros__parameters"]["default_nav_to_pose_bt_xml"])
+         self.assertEqual(tree, Path(__file__).resolve().parents[1] / "navigate.xml")
+         self.assertTrue(tree.is_file())
+@@ -368,20 +368,23 @@ class PrototypeTest(unittest.TestCase):
+         coordinates = dict(zip(transform["arguments"][::2], transform["arguments"][1::2]))
+         self.assertEqual(coordinates["--frame-id"], "base_link")
+         self.assertEqual(coordinates["--child-frame-id"], "laser")
+-        self.assertEqual(float(coordinates["--x"]), .185)
++        # self.assertEqual(float(coordinates["--x"]), .185)
++        self.assertEqual(float(coordinates["--x"]), -.21)
+         self.assertEqual(float(coordinates["--y"]), .19)
+         self.assertAlmostEqual(float(coordinates["--yaw"]), math.pi)
+ 
+     def test_serial_command_axes_limits_and_stop(self):
+         limits = (0.4, 0.3, 0.5)
+-        self.assertEqual(drive_command((0.2, 0.15, -0.25), limits), b"NAV DRIVE 500 -500 500\n")
++        # self.assertEqual(drive_command((0.2, 0.15, -0.25), limits), b"NAV DRIVE 500 -500 500\n")
++        self.assertEqual(drive_command((0.2, 0.15, -0.25), limits), b"NAV DRIVE 400 -400 320\n")
+         self.assertEqual(drive_command((0, 0, 0), limits, .80), b"NAV DRIVE 0 0 0\n")
+         self.assertEqual(drive_command((0.04, 0, 0), limits, .80), b"NAV DRIVE 800 0 0\n")
+         self.assertEqual(drive_command((0.04, 0, 0), limits, 1.0), b"NAV DRIVE 1000 0 0\n")
+         self.assertEqual(drive_command((0, 0, 0), limits, 1.0), b"NAV DRIVE 0 0 0\n")
+         mixed = drive_command((.008, .006, -.010), limits, 1.0)
+         self.assertEqual(sum(abs(int(axis)) for axis in mixed.split()[2:]), 1000)
+-        self.assertEqual(drive_command((0.8, -1, 0.75), limits), b"NAV DRIVE 1000 1000 -1000\n")
++        # self.assertEqual(drive_command((0.8, -1, 0.75), limits), b"NAV DRIVE 1000 1000 -1000\n")
++        self.assertEqual(drive_command((0.8, -1, 0.75), limits), b"NAV DRIVE 1000 1000 -960\n")
+         with self.assertRaises(ValueError):
+             drive_command((-0.1, 0, 0), limits)
+         with self.assertRaises(ValueError):
+diff --git a/ros2/navigation/web/drive.html b/ros2/navigation/web/drive.html
+index 0d719c3..b483195 100644
+--- a/ros2/navigation/web/drive.html
++++ b/ros2/navigation/web/drive.html
+@@ -49,11 +49,10 @@
+       <section class="panel lidar-panel">
+         <h2>LiDAR ライブ</h2>
+         <p id="lidar-status" class="detail">測距データを待っています</p>
+-        <canvas id="lidar" width="280" height="280" role="img" aria-label="機体を中心としたLiDARの測距点と後方の除外範囲。上が機体前方で、表示半径は4 m。"></canvas>
++        <canvas id="lidar" width="280" height="280" role="img" aria-label="機体を中心としたLiDARの測距点と除外した点。上が機体前方で、表示半径は4 m。"></canvas>
+         <div class="legend" aria-label="LiDARの凡例">
+           <span><i class="sample lidar-used"></i>走行に使う測距点</span>
+           <span><i class="sample lidar-excluded"></i>除外した測距点</span>
+-          <span><i class="sample lidar-sector"></i><span id="lidar-sector-label">走行判定から除外する範囲</span></span>
+         </div>
+       </section>
+     </aside>
+diff --git a/ros2/navigation/web/drive.js b/ros2/navigation/web/drive.js
+index 1ed1d6d..b372293 100644
+--- a/ros2/navigation/web/drive.js
++++ b/ros2/navigation/web/drive.js
+@@ -5,33 +5,16 @@ const lidarCanvas = $("lidar");
+ const lidarContext = lidarCanvas.getContext("2d");
+ const lidarColors = ["#0075c2", "#79488c"];
+ const lidarRange = 4;
+-let scan = null, rearHalfAngle = 0;
++let scan = null;
+ 
+ function mapLoaded() {}
+ 
+-function drawRearSector(context, x, y, radius, heading, lineWidth) {
+-  if (!rearHalfAngle) return;
+-  const rear = Math.PI - heading;
+-  context.beginPath();
+-  context.moveTo(x, y);
+-  context.arc(x, y, radius, rear - rearHalfAngle, rear + rearHalfAngle);
+-  context.closePath();
+-  context.fillStyle = "#79488c28";
+-  context.fill();
+-  context.strokeStyle = lidarColors[1];
+-  context.lineWidth = lineWidth;
+-  context.stroke();
+-}
+-
+ mapOverlay = (context) => {
+   if (!scan?.pose) return;
+   const {column, row, heading} = scan.pose;
+   const cos = Math.cos(heading) / map.resolution;
+   const sin = Math.sin(heading) / map.resolution;
+   const size = Math.max(1, 1.8 * map.width / (canvas.clientWidth || map.width));
+-  const [sensorForward, sensorLeft] = scan.sensor ?? [0, 0];
+-  drawRearSector(context, column + sensorForward * cos - sensorLeft * sin,
+-    row - sensorForward * sin - sensorLeft * cos, lidarRange / map.resolution, heading, size / 2);
+   for (const [forward, left, excluded] of scan.points) {
+     const x = column + forward * cos - left * sin;
+     const y = row - forward * sin - left * cos;
+@@ -46,7 +29,6 @@ function drawLidar() {
+   const scale = (center - 17) / lidarRange;
+   const [sensorForward, sensorLeft] = scan?.sensor ?? [0, 0];
+   context.clearRect(0, 0, lidarCanvas.width, lidarCanvas.height);
+-  drawRearSector(context, center, center, lidarRange * scale, Math.PI / 2, 1.2);
+   context.strokeStyle = "#dbe3db";
+   context.lineWidth = 1;
+   context.fillStyle = "#526960";
+@@ -81,11 +63,6 @@ async function pollScan() {
+     const response = await fetch("/api/scan", {signal: AbortSignal.timeout(900)});
+     if (!response.ok) throw new Error();
+     scan = await response.json();
+-    if (Number.isFinite(scan.rear_half_angle) && scan.rear_half_angle !== rearHalfAngle) {
+-      rearHalfAngle = scan.rear_half_angle;
+-      const degrees = Math.round(rearHalfAngle * 360 / Math.PI);
+-      $("lidar-sector-label").textContent = "走行判定から除外する後方" + degrees + "°";
+-    }
+     if (scan.state === "waiting") message = "測距データを待っています";
+     else if (scan.state === "mounting") message = "LiDARの取付座標を待っています";
+     else if (!scan.points.length) message = "有効な測距点がありません";
+diff --git a/ros2/navigation/web/styles.css b/ros2/navigation/web/styles.css
+index 4c8905b..95f482c 100644
+--- a/ros2/navigation/web/styles.css
++++ b/ros2/navigation/web/styles.css
+@@ -63,7 +63,6 @@ button.stop:hover:not(:disabled) { background: #8d2826; border-color: #8d2826; }
+ .lidar-panel .legend { gap: .4rem .9rem; padding: .5rem 0 0; }
+ .sample.lidar-used { background: #0075c2; border-color: #0075c2; }
+ .sample.lidar-excluded { background: #79488c; border-color: #79488c; }
+-.sample.lidar-sector { background: #79488c28; border-color: #79488c; }
+ @media (max-width: 800px) {
+   .bar { padding-inline: 16px; }
+   main { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; gap: 14px; }
+diff --git a/ros2/start_mapping.sh b/ros2/start_mapping.sh
+index 84d1ea0..6ab0543 100755
+--- a/ros2/start_mapping.sh
++++ b/ros2/start_mapping.sh
+@@ -59,7 +59,8 @@ trap 'exit 130' INT
+ trap 'exit 143' TERM
+ trap 'exit 129' HUP
+ 
+-printf '後方150°を除外しています。Enterで地図保存、qで終了します。\n'
++# printf '後方150°を除外しています。Enterで地図保存、qで終了します。\n'
++printf '車体の内側の点だけを除外しています。Enterで地図保存、qで終了します。\n'
+ map_number=0
+ while kill -0 "$mapping_pid" 2>/dev/null; do
+   if IFS= read -r -t 1 action; then
+diff --git a/src/main.cpp b/src/main.cpp
+index 00f595d..1f94714 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -12,6 +12,7 @@ using namespace rover;
+ constexpr bool monitorMode = RUN_MODE == 1;
+ constexpr bool wheelTestMode = RUN_MODE == 2;
+ constexpr bool driveMode = RUN_MODE == 0;
++constexpr std::uint32_t WATCHDOG_TIMEOUT_MS = 1000;
+ 
+ struct RcChannel {
+   RcSample sample;
+@@ -280,7 +281,8 @@ const char *stateName(RcState state)
+ }
+ 
+ enum class OutputGate : std::uint8_t {
+-  Ready, MonitorOnly, PwmFault, Watchdog, LoopGap, LayoutUnverified
++  // Ready, MonitorOnly, PwmFault, Watchdog, LoopGap, LayoutUnverified
++  Ready, MonitorOnly, PwmFault, Watchdog, LoopGap, LayoutUnverified, EstopOpen
+ };
+ 
+ OutputGate checkOutputGate(const InputSnapshot &sample, bool loopOk)
+@@ -289,6 +291,8 @@ OutputGate checkOutputGate(const InputSnapshot &sample, bool loopOk)
+   if (!watchdogOk) return OutputGate::Watchdog;
+   if (!loopOk) return OutputGate::LoopGap;
+   if constexpr (monitorMode) return OutputGate::MonitorOnly;
++  // 遮断器が開いている(または直前に開いた)間は出力しない。
++  if (!sample.estopClosed || sample.estopOpened) return OutputGate::EstopOpen;
+   if (!wheelTestMode && !haveWheelMix) return OutputGate::LayoutUnverified;
+   return OutputGate::Ready;
+ }
+@@ -302,6 +306,7 @@ const char *gateName(OutputGate gate)
+     case OutputGate::Watchdog: return "WATCHDOG_FAULT";
+     case OutputGate::LoopGap: return "LOOP_GAP";
+     case OutputGate::LayoutUnverified: return "WHEEL_LAYOUT_UNVERIFIED";
++    case OutputGate::EstopOpen: return "ESTOP_OPEN";
+   }
+   return "UNKNOWN";
+ }
+@@ -365,7 +370,11 @@ void setup()
+     attachInterruptArg(digitalPinToInterrupt(channel.pin), captureRcEdge, &channel, CHANGE);
+   }
+ 
+-  watchdogOk = monitorMode || esp_task_wdt_status(nullptr) == ESP_OK || esp_task_wdt_add(nullptr) == ESP_OK;
++  // watchdogOk = monitorMode || esp_task_wdt_status(nullptr) == ESP_OK || esp_task_wdt_add(nullptr) == ESP_OK;
++  // 固まったら短い時間で再起動させる。
++  const esp_task_wdt_config_t watchdogConfig{WATCHDOG_TIMEOUT_MS, 1U << 0, true};
++  watchdogOk = monitorMode || (esp_task_wdt_reconfigure(&watchdogConfig) == ESP_OK &&
++      (esp_task_wdt_status(nullptr) == ESP_OK || esp_task_wdt_add(nullptr) == ESP_OK));
+ }
+ 
+ void loop()
